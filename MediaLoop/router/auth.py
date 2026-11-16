@@ -12,6 +12,8 @@ from passlib.context import CryptContext
 from fastapi.security import OAuth2PasswordRequestForm, OAuth2PasswordBearer
 from jose import jwt, JWTError
 
+import os
+SECRET_KEY = os.environ["SECRET_KEY"]
 
 router = APIRouter(
     prefix='/auth',
@@ -22,7 +24,7 @@ router = APIRouter(
 bycrypt_context = CryptContext(schemes=['bcrypt'], deprecated='auto')
 oauth2_scheme = OAuth2PasswordBearer(tokenUrl='auth/token')
 
-SECRET_KEY = 'c7140641098be313ab8b2408c8b52c8856c6b053e90e479e85a5ec5cf6176c6f'
+# SECRET_KEY = 'c7140641098be313ab8b2408c8b52c8856c6b053e90e479e85a5ec5cf6176c6f'
 ALGORITHM ='HS256'
 
 class user_request(BaseModel):
