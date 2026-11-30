@@ -3,6 +3,7 @@ import os
 from dotenv import load_dotenv
 from sqlalchemy import create_engine
 from sqlalchemy.orm import sessionmaker, declarative_base
+from sqlalchemy.pool import NullPool
 
 load_dotenv()
 
@@ -12,7 +13,9 @@ if SQLALCHEMY_DATABASE_URL.startswith("postgres://"):
 
 connect_args = {"check_same_thread": False} if SQLALCHEMY_DATABASE_URL.startswith("sqlite") else {}
 
-engine = create_engine(SQLALCHEMY_DATABASE_URL, connect_args=connect_args, pool_pre_ping=True)
+# The Compute database runs one shared session: use one fresh connection at a
+# time instead of a pool that keeps connections open.
+engine = create_engine(SQLALCHEMY_DATABASE_URL, connect_args=connect_args, poolclass=NullPool)
 
 sessionlocal = sessionmaker(autoflush = False, autocommit =False, bind=engine )
 
