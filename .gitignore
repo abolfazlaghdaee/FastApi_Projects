@@ -3,3 +3,5 @@ dist/
 __pycache__/
 *.pyc
 .venv/
+.prisma-composer/
+.alchemy/
