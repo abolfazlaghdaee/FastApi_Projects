@@ -1,6 +1,6 @@
 # MediaLoop
 
-A photo and video sharing app. The backend is a **FastAPI** REST API, and the web frontend (**Auralink**) is plain HTML, CSS and JavaScript served by the same FastAPI app, with a light/dark mode switch.
+A photo and video sharing app. The backend is a **FastAPI** REST API, and the web frontend (**MediaLoop**) is plain HTML, CSS and JavaScript served by the same FastAPI app, with a light/dark mode switch.
 
 ## Features
 
@@ -77,7 +77,12 @@ cp .env.example .env
 IMAGEKIT_PRIVATE_KEY=your_private_key
 IMAGEKIT_PUBLIC_KEY=your_public_key
 IMAGEKIT_URL_ENDPOINT=https://ik.imagekit.io/your_id
+SECRET_KEY=your_random_secret
+# Optional. Defaults to a local SQLite file (post.db).
+# DATABASE_URL=postgresql://user:password@host/dbname?sslmode=require
 ```
+
+Generate a secret with `python -c "import secrets; print(secrets.token_hex(32))"`.
 
 > `.env` is listed in `.gitignore`. Never commit your real keys.
 
@@ -92,7 +97,7 @@ uvicorn app:app --reload
 
 | URL                          | What it is           |
 | ---------------------------- | -------------------- |
-| http://127.0.0.1:8000        | Web app (Auralink)   |
+| http://127.0.0.1:8000        | Web app (MediaLoop)  |
 | http://127.0.0.1:8000/docs   | Interactive API docs |
 
 The SQLite database (`post.db`) is created automatically on first run, in the folder you start the server from.
@@ -117,10 +122,10 @@ Authenticated requests send the header `Authorization: Bearer <token>`.
 
 This is a learning project. Before deploying it publicly, you should:
 
-- Move `SECRET_KEY` in `router/auth.py` into `.env`, and generate a new one.
-- Stop `GET /users/` from returning the password hash (add a response model).
-- Restrict the `role` field on sign-up. The frontend always registers `user`, but the API accepts any value.
-- Switch from SQLite to a production database and serve over HTTPS.
+- Use a strong, unique `SECRET_KEY` (it is read from the environment).
+- Set `DATABASE_URL` to a production database such as Postgres (SQLite files are lost on most free hosts) and serve over HTTPS.
+
+Sign-up always creates a `user` role, and `GET /users/` does not return the password hash.
 
 ## License
 

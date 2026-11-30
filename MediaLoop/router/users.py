@@ -36,13 +36,24 @@ bycrypt_context = CryptContext(schemes=['bcrypt'], deprecated='auto')
 
 
 
+class UserOut(BaseModel):
+    id: int
+    first_name: str
+    last_name: str
+    user_name: str
+    email: str
+    role: str
+
+    model_config = {'from_attributes': True}
+
+
 class userverification(BaseModel):
     password :str
     new_password : str = Field(min_length = 6)
 
 
 
-@router.get('/',status_code= status.HTTP_200_OK)
+@router.get('/',status_code= status.HTTP_200_OK, response_model=UserOut)
 async def get_user(db: db_dependency, user_id : user_dependency):
     if user_id is None:
         raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail='Could not validate user')

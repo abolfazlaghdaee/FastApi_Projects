@@ -1,4 +1,6 @@
+import os
 from datetime import timedelta,datetime
+from dotenv import load_dotenv
 from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel, Field
 from models import Users ,RevokedToken
@@ -12,8 +14,7 @@ from passlib.context import CryptContext
 from fastapi.security import OAuth2PasswordRequestForm, OAuth2PasswordBearer
 from jose import jwt, JWTError
 
-import os
-SECRET_KEY = os.environ["SECRET_KEY"]
+load_dotenv()
 
 router = APIRouter(
     prefix='/auth',
@@ -24,7 +25,7 @@ router = APIRouter(
 bycrypt_context = CryptContext(schemes=['bcrypt'], deprecated='auto')
 oauth2_scheme = OAuth2PasswordBearer(tokenUrl='auth/token')
 
-# SECRET_KEY = 'c7140641098be313ab8b2408c8b52c8856c6b053e90e479e85a5ec5cf6176c6f'
+SECRET_KEY = os.environ['SECRET_KEY']
 ALGORITHM ='HS256'
 
 class user_request(BaseModel):
@@ -33,7 +34,7 @@ class user_request(BaseModel):
     user_name: str = Field(..., min_length=1)
     email: str = Field(..., min_length=1)
     hash_password: str = Field(..., min_length=1)
-    role: str = Field(..., min_length=1)
+    role: str = 'user'
    
 
 
@@ -137,7 +138,7 @@ async def add_user(db :db_dependacy,  user_request: user_request):
         user_name = user_request.user_name,
         email = user_request.email,
         hash_password = bycrypt_context.hash(user_request.hash_password),
-        role = user_request.role
+        role = 'user'
     )
 
 
